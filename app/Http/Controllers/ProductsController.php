@@ -7,7 +7,7 @@ use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-class ProductsController extends Controller
+class ProductsController
 {
     public function list(){
         $response = null;

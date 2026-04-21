@@ -11,7 +11,7 @@ use App\DTOS\Auth\LoginDTO;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 
-class AuthController extends Controller
+class AuthController
 {
     public function __construct( protected AuthService $authService ) {}
 
