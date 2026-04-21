@@ -14,15 +14,25 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', fn (Request $request) => $request->user());
 });
 
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
 
-Route::get('/products', function (Request $request) { return view("welcome"); });
-Route::get('/products/{id}', function (Request $request) { return view("welcome"); });
-Route::get('/products', function (Request $request) { return view("welcome"); });
-Route::get('/products/{id}', function (Request $request) { return view("welcome"); });
+    Route::post('/products', function (Request $request) { return view("welcome"); });
+    Route::patch('/products/{id}', function (Request $request) { return view("welcome"); });
 
-Route::get('/customers', function (Request $request) { return view("welcome"); });
+    Route::get('/customers', function (Request $request) { return view("welcome"); });
 
-Route::get('/orders', function (Request $request) { return view("welcome"); });
-Route::get('/orders', function (Request $request) { return view("welcome"); });
-Route::get('/orders/{id} ', function (Request $request) { return view("welcome"); });
-Route::get('/orders/{id}/status ', function (Request $request) { return view("welcome"); });
+    Route::get('/orders/patch/status ', function (Request $request) { return view("welcome"); });
+});
+
+Route::middleware(['auth:sanctum', 'role:admin,client'])->group(function () {
+    Route::get('/test', function () {
+        echo "test in client";
+    });
+    Route::get('/products', function (Request $request) { return view("welcome"); });
+    Route::get('/products/{id}', function (Request $request) { return view("welcome"); });
+
+    Route::get('/orders', function (Request $request) { return view("welcome"); });
+    Route::post('/orders', function (Request $request) { return view("welcome"); });
+    Route::get('/orders/{id} ', function (Request $request) { return view("welcome"); });
+});
+
