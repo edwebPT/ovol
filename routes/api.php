@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\CustomersController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api;
@@ -19,7 +20,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::post('/products', function (Request $request) { return view("welcome"); });
     Route::patch('/products/{id}', function (Request $request) { return view("welcome"); });
 
-    Route::get('/customers', function (Request $request) { return view("welcome"); });
+    Route::get('/customers', [ CustomersController::class, 'list'] );
 
     Route::get('/orders/patch/status ', function (Request $request) { return view("welcome"); });
 });
