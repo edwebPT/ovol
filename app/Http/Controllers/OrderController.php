@@ -45,7 +45,7 @@ class OrderController
         $response = null;
         if($request->user()->role === 'admin') {
             $response = Order::with('items.product')->
-            where('id', '=', $id)->get();;
+            where('id', '=', $id)->get();
         }else{
             $response = Order::with('items.product')->
             where('user_id', '=', $request->user()->id)->
