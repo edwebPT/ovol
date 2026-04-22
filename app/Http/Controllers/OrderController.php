@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Services\OrderService;
 use App\Http\Resources\OrderResource;
-use App\Http\Requests\StoreOrderRequest;
+use App\Http\Requests\OrderRequest;
 use App\Http\Requests\UpdateOrderStatusRequest;
 
 class OrderController
@@ -18,7 +19,7 @@ class OrderController
         $this->orderService = $orderService;
     }
 
-    public function store(StoreOrderRequest $request)
+    public function store(OrderRequest $request): JsonResponse
     {
         $order = $this->orderService->createOrder(
             $request->user(),
@@ -31,7 +32,7 @@ class OrderController
         ], 201);
     }
 
-    public function show(Request $request, $id)
+    public function show(Request $request, $id): JsonResponse
     {
         $query = Order::with('items.product')->where('id', $id);
 
@@ -52,7 +53,7 @@ class OrderController
         ], 200);
     }
 
-    public function list(Request $request)
+    public function list(Request $request): JsonResponse
     {
         $query = Order::with('items.product');
 
@@ -73,7 +74,7 @@ class OrderController
         ], 200);
     }
 
-    public function updateStatus(UpdateOrderStatusRequest $request, $id)
+    public function updateStatus(UpdateOrderStatusRequest $request, $id): JsonResponse
     {
         $order = Order::find($id);
 
