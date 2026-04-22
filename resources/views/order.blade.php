@@ -12,25 +12,24 @@
             function renderOrder(data) {
                 const render = document.getElementById('order');
                 let html = '';
-console.log('data', data[0])
-                data = data[0];
+console.log('data', data)
                     html += `
                         <h1>Order #${data.id}</h1>
                         <a href="/orders">Go Back</a>
-                        <p><b>User:</b> ${data.user_id}</p>
-                        <p><b>Status:</b> ${data.order_status}</p>
+                        <p><b>User:</b> ${data.user}</p>
+                        <p><b>Status:</b> ${data.status}</p>
                         <p><b>Order Created:</b> ${data.created_at}</p>
-                        <p><b>Last Update:</b> ${data.updated_at}</p>
                         <p><b>Total:</b> ${data.total} €</p>
                         <h2>Products</h2>
                         <ul>`;
                     data.items.forEach( product => {
+                        console.log(product);
                         html += `
                         <li style="display: inline-flex;align-items: center;width: 100%;justify-content: space-between;">
-                            <h3>${product.product.name}</h3>
+                            <h3>${product.name}</h3>
                             <p><b>Price:</b> ${product.price} €</p>
                             <p><b>Quantity:</b> ${product.quantity}</p>
-                            <a href="/product/${product.product.id}">Ver Produto</a>
+                            <a href="/product/${product.id}">Ver Produto</a>
                         </li>`;
                     })
                     html += `
@@ -47,7 +46,10 @@ console.log('data', data[0])
                     document.getElementById('order').innerHTML = '<p>No orders found</p>';
                     return;
                 }
-                renderOrder(result.order);
+
+                console.log('RSULTS:', result);
+
+                renderOrder(result.data);
             }).catch(err => {
                 document.getElementById('error').innerText = 'Failed to load product';
                 console.error(err);

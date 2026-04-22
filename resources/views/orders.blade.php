@@ -14,7 +14,7 @@
                 data.forEach(product => {
                     render.innerHTML += `
                         <h3>Order #${product.id}</h3>
-                        <p>Status: ${product.order_status}</p>
+                        <p>Status: ${product.status}</p>
                         <p>Total: ${product.total}</p>
                         <a href="/order/${product.id}">Ver Detalhes</a>
                         <hr/>
@@ -29,7 +29,7 @@
                     return;
                 }
                 console.log(result);
-                renderOrders(result.orders);
+                renderOrders(result.data);
             }).catch(err => {
                 document.getElementById('error').innerText = 'Failed to load product';
                 console.error(err);

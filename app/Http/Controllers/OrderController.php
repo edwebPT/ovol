@@ -2,91 +2,79 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\OrderStatusUpdated;
 use App\Models\Order;
-use App\Models\Product;
 use Illuminate\Http\Request;
+use App\Services\OrderService;
+use App\Http\Resources\OrderResource;
+use App\Http\Requests\StoreOrderRequest;
+use App\Http\Requests\UpdateOrderStatusRequest;
 
 class OrderController
 {
-    public function store(Request $request)
+    protected $orderService;
+
+    public function __construct(OrderService $orderService)
     {
-        $order = Order::create([
-            'user_id' => $request->user()->id,
-            'order_status' => 'pending',
-            'total' => 0,
-        ]);
+        $this->orderService = $orderService;
+    }
 
-        $total = 0;
+    public function store(StoreOrderRequest $request)
+    {
+        $order = $this->orderService->createOrder(
+            $request->user(),
+            $request->items
+        );
 
-        foreach ($request->items as $item) {
-
-            $product = Product::findOrFail($item['product_id']);
-
-            $lineTotal = $product->price * $item['quantity'];
-            $total += $lineTotal;
-
-            $order->items()->create([
-                'product_id' => $product->id,
-                'quantity' => $item['quantity'],
-                'price' => $product->price,
-            ]);
-        }
-
-        $order->update([
-            'total' => $total
-        ]);
-
-        return response()->json($order->load('items.product'), 201);
+        return response()->json([
+            'message' => 'Order created successfully',
+            'data' => new OrderResource($order)
+        ], 201);
     }
 
     public function show(Request $request, $id)
     {
-        $response = null;
-        if($request->user()->role === 'admin') {
-            $response = Order::with('items.product')->
-            where('id', '=', $id)->get();
-        }else{
-            $response = Order::with('items.product')->
-            where('user_id', '=', $request->user()->id)->
-            where('id', '=', $id)->get();
+        $query = Order::with('items.product')->where('id', $id);
+
+        if ($request->user()->role !== 'admin') {
+            $query->where('user_id', $request->user()->id);
         }
-        if ($response->isEmpty()) {
+
+        $order = $query->first();
+
+        if (!$order) {
             return response()->json([
                 'message' => 'Order not found'
             ], 404);
         }
 
         return response()->json([
-            'order' => $response
-        ], 201);
+            'data' => new OrderResource($order)
+        ], 200);
     }
 
     public function list(Request $request)
     {
-        $response = null;
-        if($request->user()->role === 'admin') {
-            $response = Order::with('items.product')->get();
-        }else{
-            $response = Order::with('items.product')->
-            where('user_id', '=', $request->user()->id
-            )->get();
+        $query = Order::with('items.product');
+
+        if ($request->user()->role !== 'admin') {
+            $query->where('user_id', $request->user()->id);
         }
-        if ($response->isEmpty()) {
+
+        $orders = $query->get();
+
+        if ($orders->isEmpty()) {
             return response()->json([
                 'message' => 'Orders not found'
             ], 404);
         }
-        return response()->json([
-            'orders' => $response
-        ], 201);
-    }
-    public function updateStatus(Request $request, $id)
-    {
-        $request->validate([
-            'status' => 'required|string|in:pending,paid,shipped,delivered,cancelled',
-        ]);
 
+        return response()->json([
+            'data' => OrderResource::collection($orders)
+        ], 200);
+    }
+
+    public function updateStatus(UpdateOrderStatusRequest $request, $id)
+    {
         $order = Order::find($id);
 
         if (!$order) {
@@ -95,16 +83,11 @@ class OrderController
             ], 404);
         }
 
-        $order->update([
-            'order_status' => $request->status
-        ]);
-
-        // 🔥 Dispatch event
-        event(new OrderStatusUpdated($order));
+        $order = $this->orderService->updateStatus($order, $request->status);
 
         return response()->json([
             'message' => 'Order status updated',
-            'order' => $order
-        ]);
+            'data' => new OrderResource($order)
+        ], 200);
     }
 }
