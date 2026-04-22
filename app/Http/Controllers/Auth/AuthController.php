@@ -9,13 +9,14 @@ use App\Services\AuthService;
 use App\DTOS\Auth\RegisterDTO;
 use App\DTOS\Auth\LoginDTO;
 use App\Http\Resources\UserResource;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AuthController
 {
     public function __construct( protected AuthService $authService ) {}
 
-    public function register(AuthRegisterRequest $request)
+    public function register(AuthRegisterRequest $request): JsonResponse
     {
         [$user, $token] = $this->authService->register(
             RegisterDTO::fromArray($request->validated())
@@ -27,7 +28,7 @@ class AuthController
         ], 201);
     }
 
-    public function login(AuthLoginRequest $request)
+    public function login(AuthLoginRequest $request): JsonResponse
     {
         try {
             [$user, $token] = $this->authService->login(
@@ -45,7 +46,7 @@ class AuthController
         }
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request): JsonResponse
     {
         $this->authService->logout($request->user());
 
