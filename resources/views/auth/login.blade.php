@@ -34,19 +34,18 @@
                 password: document.getElementById('password').value
             }
 
-            const data = requestAPI('api/v1/auth/login', 'POST', formData);
+            const data = requestAPI('auth/login', 'POST', formData);
+            data.then( result => {
+                if (!result || result.length === 0) {
+                    document.getElementById('error').innerText = 'Failed to login';
+                }
 
-            console.log(data)
-            sessionStorage.setItem("token", data.token);
-            sessionStorage.setItem("user", data.user);
-
-            if (!response.ok) {
-                errorBox.innerHTML = data.message || 'Login failed';
-                return;
-            }
-
-            // success → redirect
-            window.location.href = '/shop';
+                sessionStorage.setItem("token", result.token);
+                window.location.href = '/shop';
+            }).catch(err => {
+                document.getElementById('error').innerText = 'Failed to login';
+                console.error(err);
+            });
         });
     </script>
 @endsection

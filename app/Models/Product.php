@@ -18,4 +18,20 @@ class Product extends Model
         'stock',
     ];
 
+    public function priceLists()
+    {
+        return $this->belongsToMany(PriceList::class)
+            ->withPivot('price');
+    }
+
+    public function priceFor($user): float
+    {
+        $priceListId = $user->price_list_id;
+
+        $override = $this->priceLists()
+            ->wherePivot('price_list_id', $priceListId)
+            ->first();
+
+        return $override?->pivot?->price ?? $this->price;
+    }
 }

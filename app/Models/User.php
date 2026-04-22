@@ -39,4 +39,8 @@ class User extends Authenticatable
     {
         return $this->role === 'client';
     }
+    public function price_list()
+    {
+        return $this->belongsTo(PriceList::class);
+    }
 }

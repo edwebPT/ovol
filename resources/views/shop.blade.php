@@ -11,10 +11,12 @@
     <script>
         document.addEventListener("DOMContentLoaded", function(event){
             function renderProducts(products) {
+                console.log(products);
+
                 const shop = document.getElementById('shop');
                 shop.innerHTML = '';
 
-                products.forEach(product => {
+                products.forEach( product => {
                     shop.innerHTML += `
                         <div class="product">
                             <h3>${product.name}</h3>
@@ -35,10 +37,9 @@
                     document.getElementById('shop').innerHTML = '<p>No products found</p>';
                     return;
                 }
-                console.log(result);
-                renderProducts(result.products);
+                renderProducts(result.data);
             }).catch(err => {
-                document.getElementById('error').innerText = 'Failed to load products';
+                document.getElementById('error').innerText = err.message;
                 console.error(err);
             });
         });
