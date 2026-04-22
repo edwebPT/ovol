@@ -40,8 +40,13 @@
                     document.getElementById('error').innerText = 'Failed to login';
                 }
 
+
                 sessionStorage.setItem("token", result.token);
-                window.location.href = '/shop';
+                sessionStorage.setItem("user", result.user);
+
+                setTimeout(() => {
+                    window.location.href = "/shop";
+                }, 50);
             }).catch(err => {
                 document.getElementById('error').innerText = 'Failed to login';
                 console.error(err);

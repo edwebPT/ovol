@@ -11,13 +11,13 @@ Route::middleware('guest')->group(function () {
 
 Route::get('/shop', function () {
     return view('shop');
-});
+})->name('shop');
 Route::get('/product/{id}', function ($id) {
     return view('product',  compact('id'));
 });
 Route::get('/orders', function () {
     return view('orders');
-});
+})->name('orders');
 Route::get('/order/{id}', function ($id) {
     return view('order',  compact('id'));
 });

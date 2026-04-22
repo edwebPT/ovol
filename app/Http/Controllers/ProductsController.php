@@ -91,4 +91,18 @@ class ProductsController
             'product' => new ProductResource($product),
         ], 200);
     }
+    public function render(Request $request)
+    {
+        $products = Product::all();
+
+        $html = '';
+
+        foreach ($products as $product) {
+            $html .= view('layouts.card', compact('product'))->render();
+        }
+
+        return response()->json([
+            'html' => $html
+        ]);
+    }
 }
